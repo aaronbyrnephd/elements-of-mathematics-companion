@@ -1,0 +1,8 @@
+# Kept at first principles and deliberately short. 
+#
+# Note there is no scipy: the one place it would have genuinely been useful (the normal
+# distribution function, for Black-Scholes) is implemented from math.erf instead,
+# so a reader can inspect every step of an option price without opening a library.
+
+numpy>=1.24
+matplotlib>=3.7
