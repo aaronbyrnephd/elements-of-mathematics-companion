@@ -7,6 +7,6 @@ Runnable companions to [Elements of Mathematics](https://www.aaronbyrnephd.com/w
 
 ## Notebooks
 
-- [The number that broke arithmetic](https://github.com/aaronbyrnephd/elements-of-mathematics-companion/blob/main/01-the-number-that-broke-arithmetic/number-that-broke-arithmetic.ipynb)
+- [01. The number that broke arithmetic](https://github.com/aaronbyrnephd/elements-of-mathematics-companion/blob/main/01-the-number-that-broke-arithmetic/number-that-broke-arithmetic.ipynb)
 
 More notebooks will be linked here as each article in the series gets a companion.
