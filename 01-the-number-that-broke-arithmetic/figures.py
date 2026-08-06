@@ -32,34 +32,86 @@ def fig_descent():
     one with the same shape, forever, and positive whole numbers cannot shrink
     forever.
 
-    This is the proof's "move" made visible, which is exactly what the figure
+    Labels match the chapter's own variable names exactly: the first square
+    has side n and diagonal m, the fold marks off length n along the
+    diagonal, the leftover piece m-n becomes the new square's side, and that
+    new square's diagonal is 2n-m. The fold is shown happening again on the
+    second square, with the same n/m labelling convention, so the reader
+    sees the recursion actually repeat rather than being told it does. This
+    is the proof's "move" made visible, which is exactly what the figure
     spec asks a figure to do.
     """
-    fig, ax = figure(width=6.4, height=3.4)
+    from matplotlib.patches import Rectangle
+
+    fig, ax = figure(width=8.6, height=3.6)
 
     # Start with a square of side n, diagonal m. Draw three generations,
-    # each one the leftover piece of the last, shrinking by the same ratio.
-    n = 1.0
-    ratio = np.sqrt(2) - 1  # each descent step scales by this factor
+    # each one the leftover piece of the last, shrinking by the same ratio
+    # (m-n)/n = sqrt(2) - 1 every time, since the shape is preserved.
+    #
+    # The fold construction (mark off the side along the diagonal, label
+    # the leftover m-n and the new diagonal 2n-m) is drawn on generations 0
+    # and 1, using the chapter's own n/m labels both times: "side n,
+    # diagonal m" on the first square, then "side m-n, diagonal 2n-m" on
+    # the second, which is the recursion the prose describes, made visible
+    # rather than a generic "smaller, same shape" caption. The third
+    # generation is drawn but not relabelled, so the reader sees the
+    # process continuing without a wall of repeated algebra.
+    n_val = 1.0
+    ratio = np.sqrt(2) - 1  # side_{k+1} / side_k
     x = 0.0
     for gen in range(3):
-        side = n * ratio ** gen
+        side = n_val * ratio ** gen
+        diag = side * np.sqrt(2)
+
         ax.add_patch(
-            __import__("matplotlib.patches", fromlist=["Rectangle"]).Rectangle(
+            Rectangle(
                 (x, 0), side, side,
                 facecolor="none", edgecolor=PALETTE.primary, linewidth=1.6,
             )
         )
         # the diagonal, the length that is supposed to be a whole number too
         ax.plot([x, x + side], [0, side], **PALETTE.line("secondary", dashed=True))
-        ax.text(x + side / 2, -0.09, f"side {'n' if gen == 0 else f'$s_{gen}$'}",
-                ha="center", fontsize=9, color=PALETTE.ink)
-        x += side * 1.28
 
-    annotate(ax, "each square's leftover piece\nis a smaller square of the same shape",
-             xy=(1.35, 0.30), xytext=(1.05, 0.78))
-    ax.set_xlim(-0.12, 2.3)
-    ax.set_ylim(-0.22, 1.15)
+        if gen in (0, 1):
+            # Show the fold: mark off a length equal to this square's own
+            # side along its own diagonal, measured from the bottom-left
+            # corner. The leftover piece from that fold is exactly this
+            # square's side minus its diagonal's excess, which becomes the
+            # side of the next square drawn.
+            frac = side / diag
+            fold_x, fold_y = x + frac * side, frac * side
+            ax.plot([fold_x], [fold_y], marker="o", markersize=5,
+                    color=PALETTE.ink, zorder=5)
+            ax.plot([x, fold_x], [0, fold_y], color=PALETTE.muted,
+                    linewidth=2.8, solid_capstyle="round", zorder=4)
+
+            if gen == 0:
+                side_label, diag_label = "side $n$", "diagonal $m$"
+                fold_label = "fold: marks off\nlength $n$"
+            else:
+                side_label, diag_label = "side $m-n$", "diagonal $2n-m$"
+                fold_label = "fold again:\nsame move,\nsmaller square"
+
+            ax.text(fold_x - 0.06, fold_y - 0.05, fold_label, fontsize=7,
+                    color=PALETTE.muted, ha="right", va="top")
+            ax.text(x + side / 2, -0.13, side_label,
+                    ha="center", va="top", fontsize=9, color=PALETTE.ink)
+            ax.text(x + side + 0.03, side + 0.03, diag_label,
+                    ha="left", va="bottom", fontsize=9, color=PALETTE.ink)
+        else:
+            # Third generation: same construction again, unlabelled, so the
+            # reader sees "and it keeps happening" without more algebra.
+            ax.text(x + side / 2, -0.13, "$\\ldots$and\nagain",
+                    ha="center", va="top", fontsize=8, color=PALETTE.muted)
+
+        # Fixed minimum gap between squares, not just a multiple of the
+        # current side: the third square is small enough that a pure
+        # multiplicative gap would crowd its label against the second's.
+        x += max(side * 1.5, 1.05)
+
+    ax.set_xlim(-0.15, x - 0.35)
+    ax.set_ylim(-0.35, 1.30)
     ax.set_aspect("equal")
     ax.set_xticks([])
     ax.set_yticks([])
